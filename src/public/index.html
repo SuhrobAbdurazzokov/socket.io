@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Suhrob chat app</title>
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background: linear-gradient(135deg, #74ebd5 0%, #9face6 100%);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        margin: 0;
+      }
+      .chat-container {
+        width: 400px;
+        background: #fff;
+        border-radius: 15px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      .chat-header {
+        padding: 15px;
+        background: #4e54c8;
+        color: #fff;
+        font-weight: bold;
+        text-align: center;
+      }
+      .chat-messages {
+        flex: 1;
+        padding: 15px;
+        overflow-y: auto;
+        background: #f9f9f9;
+      }
+      .message {
+        margin-bottom: 12px;
+        padding: 10px;
+        border-radius: 10px;
+        max-width: 75%;
+      }
+      .message.sender {
+        background: #4e54c8;
+        color: white;
+        margin-left: auto;
+      }
+      .message.receiver {
+        background: #e4e6eb;
+        color: #333;
+        margin-right: auto;
+      }
+      .chat-input {
+        display: flex;
+        border-top: 1px solid #ddd;
+      }
+      .chat-input input {
+        flex: 1;
+        border: none;
+        padding: 15px;
+        font-size: 14px;
+      }
+      .chat-input button {
+        background: #4e54c8;
+        border: none;
+        color: white;
+        padding: 0 20px;
+        cursor: pointer;
+        font-size: 16px;
+      }
+      .chat-input input:focus {
+        outline: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="chat-container">
+      <div class="chat-header">💬 Suhrob Abdurazzokov Chat</div>
+      <div class="chat-messages" id="messages"></div>
+      <div class="chat-input">
+        <input id="messageInput" type="text" placeholder="Xabar yozing..." />
+        <button id="sendBtn">➤</button>
+      </div>
+    </div>
+
+    <script>
+      const socket = io('http://localhost:3000');
+      const messages = document.getElementById('messages');
+      const input = document.getElementById('messageInput');
+      const sendBtn = document.getElementById('sendBtn');
+
+      const sender = 'User' + Math.floor(Math.random() * 1000);
+
+      sendBtn.addEventListener('click', () => {
+        if (input.value.trim() !== '') {
+          const message = { sender, text: input.value };
+          socket.emit('send_message', message);
+          input.value = '';
+        }
+      });
+
+      input.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') sendBtn.click();
+      });
+
+      socket.on('receive_message', (msg) => {
+        const div = document.createElement('div');
+        div.classList.add('message');
+        div.classList.add(msg.sender === sender ? 'sender' : 'receiver');
+        div.textContent = `${msg.sender}: ${msg.text}`;
+        messages.appendChild(div);
+        messages.scrollTop = messages.scrollHeight;
+      });
+    </script>
+  </body>
+</html>
